@@ -1,6 +1,6 @@
 # Installation
 
-This project has not yet produced a verified release binary. The following instructions describe the prepared installation flow for a verified build and a matching board. See [hardware](HARDWARE.md) and [test status](TEST_REPORT.md).
+The local development binaries have compile and emulator coverage as recorded in the test report. Use a matching board for the initial installation and physical tests. See [hardware](HARDWARE.md) and [test status](TEST_REPORT.md).
 
 1. Determine the chip and physical flash size. Identify the correct port. On Linux prefer `/dev/serial/by-id/…`.
 

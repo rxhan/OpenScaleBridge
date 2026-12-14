@@ -2,6 +2,8 @@
 
 The [official help](https://runalyze.com/help/article/personal-api) confirms an expiring personal token in the `token` header and authenticated `GET https://runalyze.com/api/v1/ping`. The Personal API endpoints are listed in the [official explorer](https://runalyze.com/doc/api/free). On 2026-12-14 the free-account Explorer exposed an OpenAPI 3.2 schema in its HTML response. It confirms the `token` header and the JSON schema and HTTP 201 response for the endpoint below. The help page separately documents the read-only ping. The schema describes numeric fields without units. The [example linked by RUNALYZE](https://github.com/mc74909/vitadockSync/blob/main/loadVitaDock.py) and the [current BLE Scale Sync exporter](https://raw.githubusercontent.com/KristianP26/ble-scale-sync/main/src/exporters/runalyze.ts) corroborate kilograms and percentage points.
 
+The canonical schema JSON observed on that date (sorted keys, compact UTF-8) had SHA-256 `e76b85dec23f2324f7a1edb74f539083c1d250143820457d70102ac2b66f04b0`. Request the official explorer with `Accept: text/html` to inspect its embedded schema.
+
 `POST https://runalyze.com/api/v1/metrics/bodyComposition` with `Content-Type: application/json`.
 
 | Field | Encoding |

@@ -1,24 +1,34 @@
 # Test report
 
-Run date · 2026-12-14. Debian 13.8, x86_64, Python 3.13.5. No USB device exposed.
+Run date · 2026-12-14. Debian 13.8 on x86_64. All tests below were run locally. No physical ESP32 or scale was attached.
 
 | Check | Result |
 | --- | --- |
-| `python3 -m unittest discover -s tests -v` | Passed. Partition matrix, generated compressed assets, static UI IDs, local documentation links, documented REST coverage, version rules and signed manifest creation/tampering. Test keys were temporary. |
-| Shell syntax | Passed with `bash -n` for the setup and native test scripts. |
-| JavaScript syntax | Parsed by V8. Browser interaction and render tests pending. |
-| Portable native C++ suite | Prepared. Launch blocked because no C++ compiler is installed. Covers synthetic BLE data, malformed frames, units, matching, payload, retry, version rules, queue and mock API outcomes. |
-| PlatformIO setup | Attempted. The venv could not bootstrap because ensurepip is missing. Network access required for installation is unavailable in the shell. |
-| Static analysis | CI command prepared. cppcheck unavailable locally. |
-| Git initialization | Attempted. The `.git` mount is read-only. |
-| Production RUNALYZE | Pending separate user approval and testing. |
-| Firmware packaging from compiled app | Pending actual compile. OpenSSL signing tested with a synthetic image in host tooling. |
+| Python tooling | Six tests passed. Checked flash partitions, deterministic embedded assets, UI IDs, documentation links, REST route coverage, version rules and signed manifest tampering. |
+| Native C++ | Passed using Zig 0.15.2. Checked synthetic BLE frames, unit conversion, matching, payload construction, backoff, mocked HTTP/TLS configuration and NVS behavior. |
+| Native REST configuration | Passed against ArduinoJson 7.4.2 with host adapter mocks. Checked field types, unsupported schema, address and value limits, token rotation, and public credential omission. |
+| Bash and JavaScript | Syntax checks passed with Bash and Node.js 22.20.0. |
+| Chromium UI | Passed with Playwright 1.66.0 against a local synthetic REST fixture. Checked German and English views, navigation, network and profile forms, changing the selected scale, history, and update status. Captured desktop and mobile previews. |
+| Static analysis | cppcheck 2.17.1 passed for the portable domain, payload, version, NVS adapter and RUNALYZE transport with ESP-IDF stubs. |
+| Rootless setup | Passed in a new venv and with simulated missing ensurepip. The fallback validated the pinned pip wheel before installing it. |
+| Build and packaging | PlatformIO 6.1.19 built all nine targets with Arduino-ESP32 3.3.12 and esptool 5.4.0. All nine app images and nine factory images share firmware source commit `0c0b3be`. The app and factory headers and payload bytes were checked against the selected layout and the build outputs. All 18 archive members passed SHA-256 verification. |
+| Emulator | Espressif QEMU 9.2.2 (2026-11-09 build) loaded the factory images and reached the UART provisioning prompt. Radio, provisioning interaction, and steady-state operation are outside these tests. |
+| Signed OTA packaging | An actual ESP32-C3 app built with a temporary P-256 trust anchor passed independent OpenSSL signature and image digest verification. No package was installed on a physical board. |
+| Production RUNALYZE | Public Personal API schema reviewed. Live calls await separate user approval and hardware testing. |
 
-| Platform | Flash | Compiled | Physical verification |
-| --- | --- | --- | --- |
-| ESP32 | 4 / 8 / 16 MiB | Pending for all | Pending |
-| ESP32-C3 | 4 / 8 / 16 MiB | Pending for all | Pending |
-| ESP32-S3 | 4 / 8 / 16 MiB | Pending for all | Pending |
+The following sizes reflect PlatformIO's link-time calculation. Raw application binaries also include image headers, alignment and integrity metadata. Minimum free heap, dynamic radio/TLS memory pressure, and runtime stability remain hardware measurements.
+
+| Profile | Static RAM | Flash used / OTA slot | QEMU first boot | Physical |
+| --- | ---: | ---: | --- | --- |
+| `esp32-4mb` | 115,632 B | 1,494,469 B / 1,933,312 B (77.3%) | Passed | Pending |
+| `esp32-8mb` | 115,632 B | 1,494,469 B / 3,866,624 B (38.7%) | Passed | Pending |
+| `esp32-16mb` | 115,632 B | 1,494,461 B / 7,798,784 B (19.2%) | Passed | Pending |
+| `esp32c3-4mb` | 101,408 B | 1,561,487 B / 1,933,312 B (80.8%) | Passed | Pending |
+| `esp32c3-8mb` | 101,408 B | 1,561,487 B / 3,866,624 B (40.4%) | Passed | Pending |
+| `esp32c3-16mb` | 101,408 B | 1,561,507 B / 7,798,784 B (20.0%) | Passed | Pending |
+| `esp32s3-4mb` | 110,920 B | 1,432,361 B / 1,933,312 B (74.1%) | Passed | Pending |
+| `esp32s3-8mb` | 110,920 B | 1,432,361 B / 3,866,624 B (37.0%) | Passed | Pending |
+| `esp32s3-16mb` | 110,920 B | 1,432,377 B / 7,798,784 B (18.4%) | Passed | Pending |
 
 ## Hardware test sequence
 

@@ -14,6 +14,6 @@ Profiles use DIO SPI flash and require no PSRAM. ESP32 and ESP32-C3 use 40 MHz. 
 | 8 MiB | 3,866,624 bytes | `0x40000` | 196,608 bytes |
 | 16 MiB | 7,798,784 bytes | `0x40000` | 196,608 bytes |
 
-Both application slots use 64 KiB-aligned offsets. The generated images and flash utilization remain to be measured. See the [test report](TEST_REPORT.md).
+Both application slots use 64 KiB-aligned offsets. All nine profiles have been compiled and exercised through first boot in QEMU. The table above specifies capacity rather than usage. See the [test report](TEST_REPORT.md).
 
 The BS 444 is the sole configured driver. The BS 430 and BS 440 share parts of the Medisana protocol but their epoch/pairing and hardware behavior are outside the declared firmware support pending tests. Other scales require a new driver.
