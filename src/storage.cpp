@@ -118,7 +118,7 @@ bool Storage::assignRecord(Record& record, uint32_t id) const {
     return true;
 }
 
-StoreResult Storage::add(const char* mac, Measurement measurement) {
+StoreResult Storage::add(const char* mac, const Measurement& measurement) {
     if (!validMac(mac) || measurement.scaleUser > 8) return StoreResult::Error;
     uint16_t freeSlot = RecordCapacity;
     uint16_t oldestTerminal = RecordCapacity;

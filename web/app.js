@@ -275,7 +275,9 @@ async function otaState() {
 
 async function navigate() {
     const destination = location.hash.slice(1);
-    page = pages.includes(destination) ? destination : "dashboard";
+    const nextPage = pages.includes(destination) ? destination : "dashboard";
+    if (page !== nextPage) $("notice").hidden = true;
+    page = nextPage;
     pages.forEach(key => { $(key).hidden = key !== page; });
     document.querySelectorAll("nav a").forEach(link => {
         if (link.hash === "#" + page) link.setAttribute("aria-current", "page");

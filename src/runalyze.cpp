@@ -38,6 +38,7 @@ HttpResult runalyzeRequest(const char* token, const char* payload) {
     const int length = payload ? int(std::strlen(payload)) : 0;
     if (esp_http_client_set_method(client, payload ? HTTP_METHOD_POST : HTTP_METHOD_GET) == ESP_OK &&
         esp_http_client_set_header(client, "token", token) == ESP_OK &&
+        esp_http_client_set_header(client, "Accept", "application/json") == ESP_OK &&
         (!payload || esp_http_client_set_header(client, "Content-Type", "application/json") == ESP_OK) &&
         esp_http_client_open(client, length) == ESP_OK) {
         result.attempted = true;

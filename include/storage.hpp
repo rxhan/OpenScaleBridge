@@ -57,7 +57,7 @@ public:
     bool begin();
     bool saveSettings(const Settings& candidate);
     bool write(uint16_t index, const Record& candidate);
-    StoreResult add(const char* mac, Measurement measurement);
+    StoreResult add(const char* mac, const Measurement& measurement);
     bool erase();
     const Profile* profile(uint32_t id) const;
     bool assignRecord(Record& record, uint32_t id) const;

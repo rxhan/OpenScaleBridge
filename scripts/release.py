@@ -8,6 +8,7 @@ import os
 import shutil
 import struct
 import subprocess
+import sys
 from pathlib import Path
 
 from project import BOOT_OFFSETS, CHIP_IDS, LAYOUT, partitions, valid_version, variant
@@ -97,8 +98,10 @@ def main():
     parser.add_argument("--key", type=Path)
     parser.add_argument("--notes", type=Path)
     parser.add_argument("--factory", action="store_true")
-    parser.add_argument("--esptool", type=Path,
-                        default=Path(shutil.which("esptool")) if shutil.which("esptool") else None)
+    venv_esptool = Path(sys.executable).with_name("esptool")
+    esptool_path = shutil.which("esptool")
+    default_esptool = venv_esptool if venv_esptool.is_file() else Path(esptool_path) if esptool_path else None
+    parser.add_argument("--esptool", type=Path, default=default_esptool)
     args = parser.parse_args()
     if args.key and os.name == "posix" and args.key.stat().st_mode & 0o077:
         parser.error("Restrict access to the private key before signing")

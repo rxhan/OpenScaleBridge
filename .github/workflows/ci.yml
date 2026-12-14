@@ -25,8 +25,19 @@ jobs:
           cppcheck --enable=warning,performance,portability --std=c++17 --error-exitcode=1 \
             -I include -I tests/stubs src/domain.cpp src/payload.cpp src/version.cpp src/storage.cpp src/runalyze.cpp
 
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/requirements-browser.txt
+      - run: python -m playwright install --with-deps chromium --only-shell
+      - run: python tests/browser_smoke.py
+
   firmware:
-    needs: checks
+    needs: [checks, browser]
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
