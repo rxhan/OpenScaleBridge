@@ -16,7 +16,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover -s tests -v
-      - run: scripts/test-native.sh
+      - run: git clone --quiet --depth 1 --branch v7.4.2 https://github.com/bblanchon/ArduinoJson.git .build/ArduinoJson
+      - run: OSB_ARDUINOJSON_INCLUDE="$PWD/.build/ArduinoJson/src" scripts/test-native.sh
       - run: node --check web/app.js
       - run: bash -n scripts/setup-dev.sh scripts/test-native.sh
       - run: |

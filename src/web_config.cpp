@@ -8,8 +8,8 @@ namespace osb {
 namespace {
 template <size_t N>
 bool readString(JsonObjectConst input, const char* name, char (&target)[N]) {
-    if (!input.containsKey(name)) return true;
     const auto value = input[name];
+    if (value.isUnbound()) return true;
     if (!value.is<const char*>()) return false;
     const auto text = value.as<JsonString>();
     if (text.size() >= N || std::strlen(text.c_str()) != text.size()) return false;
@@ -23,16 +23,18 @@ bool readString(JsonObjectConst input, const char* name, char (&target)[N]) {
 
 template <typename T>
 bool readInteger(JsonObjectConst input, const char* name, T& target, T limit) {
-    if (!input.containsKey(name)) return true;
-    if (!input[name].is<T>() || input[name].as<T>() > limit) return false;
-    target = input[name].as<T>();
+    const auto value = input[name];
+    if (value.isUnbound()) return true;
+    if (!value.is<T>() || value.as<T>() > limit) return false;
+    target = value.as<T>();
     return true;
 }
 
 bool readBool(JsonObjectConst input, const char* name, bool& target) {
-    if (!input.containsKey(name)) return true;
-    if (!input[name].is<bool>()) return false;
-    target = input[name].as<bool>();
+    const auto value = input[name];
+    if (value.isUnbound()) return true;
+    if (!value.is<bool>()) return false;
+    target = value.as<bool>();
     return true;
 }
 
@@ -75,8 +77,9 @@ void publicConfig(JsonObject result, const Settings& config) {
 
 bool updateConfig(JsonObjectConst input, Settings& config) {
     if (input.isNull()) return false;
-    if (input.containsKey("schema") && (!input["schema"].is<uint32_t>() || input["schema"] != 1)) return false;
-    if (input.containsKey("ssid") && input["ssid"].is<const char*>() &&
+    const auto schema = input["schema"];
+    if (!schema.isUnbound() && (!schema.is<uint32_t>() || schema != config.schema)) return false;
+    if (input["ssid"].is<const char*>() &&
         std::strcmp(input["ssid"].as<const char*>(), config.ssid) != 0) config.wifiPassword[0] = 0;
     if (!readString(input, "ssid", config.ssid) ||
         !readString(input, "wifi_password", config.wifiPassword) ||
@@ -110,8 +113,9 @@ bool updateConfig(JsonObjectConst input, Settings& config) {
 
 bool updateProfile(JsonObjectConst input, Profile& user) {
     if (input.isNull()) return false;
-    char token[sizeof(user.token)];
-    std::memcpy(token, user.token, sizeof(token));
+    const auto replacement = input["token"];
+    const bool tokenChanged = replacement.is<const char*>() &&
+        std::strcmp(replacement.as<const char*>(), user.token) != 0;
     if (!readString(input, "name", user.name) ||
         !readString(input, "token", user.token) ||
         !readBool(input, "enabled", user.match.enabled) ||
@@ -129,7 +133,7 @@ bool updateProfile(JsonObjectConst input, Profile& user) {
         user.match.minWeight > user.match.maxWeight ||
         (!user.match.minWeight && user.match.maxWeight) ||
         (user.exportEnabled && !user.token[0])) return false;
-    if (std::strcmp(token, user.token) != 0) {
+    if (tokenChanged) {
         do user.destinationRevision = esp_random(); while (!user.destinationRevision);
     }
     return true;

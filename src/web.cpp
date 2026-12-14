@@ -358,14 +358,14 @@ const char* mutate(JsonObjectConst in, const char* path) {
         } else {
             if (!updateConfig(in, candidate)) return "invalid_configuration";
         }
-        if (match(path, "config/restore") && in.containsKey("profiles")) {
+        if (match(path, "config/restore") && !in["profiles"].isUnbound()) {
             const auto imported = in["profiles"].as<JsonArrayConst>();
             if (imported.isNull() || imported.size() > MaxUsers) return "invalid_profiles";
             for (auto& user : candidate.users) user = {};
             unsigned i = 0;
             for (const auto value : imported) {
                 const auto profile = value.as<JsonObjectConst>();
-                if (profile.isNull() || profile.containsKey("token") || profile["export"] == true) return "backup_contains_credentials";
+                if (profile.isNull() || !profile["token"].isUnbound() || profile["export"] == true) return "backup_contains_credentials";
                 auto& user = candidate.users[i++];
                 if (!updateProfile(profile, user)) return "invalid_profile";
                 for (unsigned j = 0; j + 1 < i; ++j) {
