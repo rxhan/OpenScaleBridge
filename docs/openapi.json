@@ -1,0 +1,914 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenScaleBridge local API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://openscalebridge.local/api/v1"
+    }
+  ],
+  "security": [
+    {
+      "admin": [],
+      "client": []
+    }
+  ],
+  "paths": {
+    "/status": {
+      "get": {
+        "summary": "Last measurement, connectivity, export and system summary.",
+        "operationId": "get_status",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        }
+      }
+    },
+    "/system/info": {
+      "get": {
+        "summary": "Build facts, heap, uptime, active slot, queue occupancy and corrupt slots.",
+        "operationId": "get_system_info",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        }
+      }
+    },
+    "/network/status": {
+      "get": {
+        "summary": "Wi-Fi, access point, addresses, RSSI and clock.",
+        "operationId": "get_network_status",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        }
+      }
+    },
+    "/network/scan": {
+      "get": {
+        "summary": "POST {} starts an asynchronous scan. GET returns up to 20 results.",
+        "operationId": "get_network_scan",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST {} starts an asynchronous scan. GET returns up to 20 results.",
+        "operationId": "post_network_scan",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/scales": {
+      "get": {
+        "summary": "Medisana candidates, address, name, RSSI and configured address.",
+        "operationId": "get_scales",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        }
+      }
+    },
+    "/bluetooth/scan": {
+      "get": {
+        "summary": "POST {\"enabled\":true} changes runtime scan state. GET aliases candidate discovery.",
+        "operationId": "get_bluetooth_scan",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST {\"enabled\":true} changes runtime scan state. GET aliases candidate discovery.",
+        "operationId": "post_bluetooth_scan",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "enabled"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/config": {
+      "get": {
+        "summary": "ssid, wifi_password, ap_password, hostname, ip, gateway, subnet, dns, ntp, timezone, scale, history, queue_limit. Changing the AP passphrase schedules a reboot.",
+        "operationId": "get_config",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        }
+      },
+      "post": {
+        "summary": "ssid, wifi_password, ap_password, hostname, ip, gateway, subnet, dns, ntp, timezone, scale, history, queue_limit. Changing the AP passphrase schedules a reboot.",
+        "operationId": "post_config",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ssid": {
+                    "type": "string"
+                  },
+                  "hostname": {
+                    "type": "string"
+                  },
+                  "ip": {
+                    "type": "string"
+                  },
+                  "gateway": {
+                    "type": "string"
+                  },
+                  "subnet": {
+                    "type": "string"
+                  },
+                  "dns": {
+                    "type": "string"
+                  },
+                  "ntp": {
+                    "type": "string"
+                  },
+                  "timezone": {
+                    "type": "string"
+                  },
+                  "scale": {
+                    "type": "string"
+                  },
+                  "history": {
+                    "type": "boolean"
+                  },
+                  "queue_limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 256
+                  },
+                  "wifi_password": {
+                    "type": "string",
+                    "writeOnly": true
+                  },
+                  "ap_password": {
+                    "type": "string",
+                    "writeOnly": true
+                  },
+                  "log_level": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/config/backup": {
+      "get": {
+        "summary": "Download network, scale and profile settings with credentials and export activation stripped.",
+        "operationId": "get_config_backup",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        }
+      }
+    },
+    "/config/restore": {
+      "post": {
+        "summary": "Apply a compatible schema 1 settings object. If a profiles array is present, replace profiles with new IDs and exports disabled. Existing records keep their prior association.",
+        "operationId": "post_config_restore",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "summary": "List or upsert. For creation use id:0. Fields include name, enabled, scale_user, min_centi_kg, max_centi_kg, last_centi_kg, height_cm, token, export and metrics (bits 0\u20133 for fat, water, muscle and bone).",
+        "operationId": "get_users",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        }
+      },
+      "post": {
+        "summary": "List or upsert. For creation use id:0. Fields include name, enabled, scale_user, min_centi_kg, max_centi_kg, last_centi_kg, height_cm, token, export and metrics (bits 0\u20133 for fat, water, muscle and bone).",
+        "operationId": "post_users",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "scale_user": {
+                    "type": "integer"
+                  },
+                  "min_centi_kg": {
+                    "type": "integer"
+                  },
+                  "max_centi_kg": {
+                    "type": "integer"
+                  },
+                  "last_centi_kg": {
+                    "type": "integer"
+                  },
+                  "height_cm": {
+                    "type": "integer"
+                  },
+                  "metrics": {
+                    "type": "integer"
+                  },
+                  "token": {
+                    "type": "string",
+                    "writeOnly": true
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "export": {
+                    "type": "boolean"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/delete": {
+      "post": {
+        "summary": "Delete the profile identified by id.",
+        "operationId": "post_users_delete",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/measurements": {
+      "get": {
+        "summary": "List up to 20 entries using slot offset. Optional offset and owner query parameters. next supplies the next offset.",
+        "operationId": "get_measurements",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        }
+      }
+    },
+    "/measurements/assign": {
+      "post": {
+        "summary": "slot, matching raw stamp, and owner (zero for local). An ambiguous previous delivery also requires confirm_possible_duplicate:true.",
+        "operationId": "post_measurements_assign",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "slot": {
+                    "type": "integer"
+                  },
+                  "stamp": {
+                    "type": "integer"
+                  },
+                  "owner": {
+                    "type": "integer"
+                  },
+                  "confirm_possible_duplicate": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "slot",
+                  "stamp",
+                  "owner"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/measurements/retry": {
+      "post": {
+        "summary": "Retry a record using slot and stamp. Same confirmation rule as assignment.",
+        "operationId": "post_measurements_retry",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "slot": {
+                    "type": "integer"
+                  },
+                  "stamp": {
+                    "type": "integer"
+                  },
+                  "confirm_possible_duplicate": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "slot",
+                  "stamp"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/exports/status": {
+      "get": {
+        "summary": "Pending and failed counts, last success, last HTTP status, and test status.",
+        "operationId": "get_exports_status",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        }
+      }
+    },
+    "/runalyze/test": {
+      "post": {
+        "summary": "Queue a read-only API ping for profile id. Poll export status.",
+        "operationId": "post_runalyze_test",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/system/admin": {
+      "post": {
+        "summary": "Replace admin credentials with the new password.",
+        "operationId": "post_system_admin",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "password": {
+                    "type": "string",
+                    "minLength": 16,
+                    "maxLength": 63,
+                    "writeOnly": true
+                  }
+                },
+                "required": [
+                  "password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/system/restart": {
+      "post": {
+        "summary": "{} schedules a restart.",
+        "operationId": "post_system_restart",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/system/reset": {
+      "post": {
+        "summary": "{\"confirm\":\"factory-reset\"} erases local data and resets provisioning.",
+        "operationId": "post_system_reset",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "confirm": {
+                    "type": "string",
+                    "enum": [
+                      "factory-reset"
+                    ]
+                  }
+                },
+                "required": [
+                  "confirm"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ota/status": {
+      "get": {
+        "summary": "Update state, percentage, trust status and optional release notes.",
+        "operationId": "get_ota_status",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        }
+      }
+    },
+    "/ota/check": {
+      "post": {
+        "summary": "{} starts a user-initiated GitHub release check.",
+        "operationId": "post_ota_check",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ota/install": {
+      "post": {
+        "summary": "{\"version\":\"0.1.0\"} confirms the checked version.",
+        "operationId": "post_ota_install",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "version"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ota/upload": {
+      "post": {
+        "summary": "Signed .osb body as defined in [OTA](OTA.md).",
+        "operationId": "post_ota_upload",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/logs": {
+      "get": {
+        "summary": "Anonymized Bluetooth, capture, export and storage diagnostics.",
+        "operationId": "get_logs",
+        "responses": {
+          "200": {
+            "description": "Successful request"
+          },
+          "401": {
+            "description": "Valid admin authentication required"
+          },
+          "403": {
+            "description": "Host or client header rejected"
+          },
+          "422": {
+            "description": "Operation or input rejected"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "admin": {
+        "type": "http",
+        "scheme": "basic"
+      },
+      "client": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-OSB-Client",
+        "description": "Use local-v1."
+      }
+    }
+  }
+}

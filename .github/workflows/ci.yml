@@ -1,0 +1,55 @@
+name: Firmware CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -v
+      - run: scripts/test-native.sh
+      - run: node --check web/app.js
+      - run: bash -n scripts/setup-dev.sh scripts/test-native.sh
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y cppcheck
+          cppcheck --enable=warning,performance,portability --std=c++17 --error-exitcode=1 \
+            -I include -I tests/stubs src/domain.cpp src/payload.cpp src/version.cpp src/storage.cpp src/runalyze.cpp
+
+  firmware:
+    needs: checks
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        chip: [esp32, esp32c3, esp32s3]
+        flash: [4, 8, 16]
+    env:
+      PLATFORMIO_CORE_DIR: ${{ github.workspace }}/.platformio
+      PLATFORMIO_SETTING_ENABLE_TELEMETRY: 'no'
+      TARGET: ${{ matrix.chip }}-${{ matrix.flash }}mb
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: scripts/setup-dev.sh
+      - run: .venv/bin/pio run -e "$TARGET"
+      - name: Check image and prepare installation artifacts
+        run: |
+          .venv/bin/python scripts/release.py --target "$TARGET" --version 0.1.0-dev \
+            --build ".pio/build/$TARGET" --output dist --factory
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openscalebridge-${{ env.TARGET }}-development
+          path: dist/
+          if-no-files-found: error

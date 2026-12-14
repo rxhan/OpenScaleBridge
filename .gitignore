@@ -1,0 +1,11 @@
+.venv/
+.pio/
+.platformio/
+.build/
+dist/
+__pycache__/
+.env
+.env.*
+*.pem
+*.key
+*.log

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>OpenScaleBridge</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#dashboard">OpenScaleBridge</a>
+    <label class="sr-only" for="language" data-en="Language" data-de="Sprache">Language</label>
+    <select id="language"><option value="en">English</option><option value="de">Deutsch</option></select>
+  </header>
+  <nav aria-label="OpenScaleBridge">
+    <a href="#dashboard" data-en="Dashboard" data-de="Übersicht"></a>
+    <a href="#network" data-en="Network" data-de="Netzwerk"></a>
+    <a href="#scale" data-en="Scale" data-de="Waage"></a>
+    <a href="#users" data-en="Users &amp; exports" data-de="Benutzer und Exporte"></a>
+    <a href="#history" data-en="History" data-de="Messwerte"></a>
+    <a href="#system" data-en="System" data-de="System"></a>
+  </nav>
+
+  <main>
+    <p id="notice" role="status" hidden></p>
+    <section id="dashboard">
+      <h1 data-en="Dashboard" data-de="Übersicht"></h1>
+      <div class="grid">
+        <article class="latest">
+          <h2 data-en="Latest measurement" data-de="Letzte Messung"></h2>
+          <p id="weight">—</p>
+          <p id="reading-subtitle"></p>
+          <dl id="latest"></dl>
+        </article>
+        <article>
+          <h2 data-en="Connections and exports" data-de="Verbindungen und Exporte"></h2>
+          <dl id="dashboard-status"></dl>
+        </article>
+      </div>
+    </section>
+
+    <section id="network" hidden>
+      <h1 data-en="Network" data-de="Netzwerk"></h1>
+      <form id="network-form">
+        <div class="fields">
+          <label><span data-en="Wi-Fi network (SSID)" data-de="WLAN-Netz (SSID)"></span><input name="ssid" maxlength="32"></label>
+          <label><span data-en="Wi-Fi password" data-de="WLAN-Passwort"></span><input name="wifi_password" maxlength="64" type="password" autocomplete="new-password"></label>
+          <label><span data-en="Hostname" data-de="Hostname"></span><input name="hostname" maxlength="32" required></label>
+          <label><span data-en="NTP server" data-de="NTP-Server"></span><input name="ntp" maxlength="64" required></label>
+          <label><span data-en="POSIX time zone (Berlin by default)" data-de="POSIX-Zeitzone (Standard Berlin)"></span><input name="timezone" maxlength="64" required></label>
+          <label><span data-en="Static IP (empty for DHCP)" data-de="Statische IP (leer für DHCP)"></span><input name="ip" maxlength="15"></label>
+          <label><span data-en="Gateway" data-de="Gateway"></span><input name="gateway" maxlength="15"></label>
+          <label><span data-en="Subnet mask" data-de="Subnetzmaske"></span><input name="subnet" maxlength="15"></label>
+          <label><span data-en="DNS server" data-de="DNS-Server"></span><input name="dns" maxlength="15"></label>
+          <label><span data-en="New setup AP passphrase (restarts device)" data-de="Neue Setup-AP-Passphrase (löst Neustart aus)"></span><input name="ap_password" maxlength="63" minlength="16" type="password" autocomplete="new-password"></label>
+          <label><span data-en="Record capacity" data-de="Messwertspeicher"></span><input name="queue_limit" type="number" min="1" max="256" required></label>
+        </div>
+        <div class="actions">
+          <button type="submit" data-en="Save network" data-de="Netzwerk speichern"></button>
+          <button id="wifi-scan" type="button" class="secondary" data-en="Find networks" data-de="Netze suchen"></button>
+          <button id="wifi-clear" type="button" class="secondary" data-en="Clear Wi-Fi password" data-de="WLAN-Passwort löschen"></button>
+        </div>
+        <ul class="results" id="wifi-results"></ul>
+      </form>
+    </section>
+
+    <section id="scale" hidden>
+      <h1 data-en="Scale" data-de="Waage"></h1>
+      <form id="scale-form">
+        <div class="fields">
+          <label><span data-en="Model" data-de="Modell"></span><input value="Medisana BS 444" readonly></label>
+          <label><span data-en="BLE address" data-de="BLE-Adresse"></span><input name="scale" maxlength="17" placeholder="00:00:00:00:00:00"></label>
+          <label class="check"><input name="history" type="checkbox"><span data-en="Import stored readings" data-de="Gespeicherte Messungen importieren"></span></label>
+        </div>
+        <div class="actions">
+          <button type="submit" data-en="Save scale" data-de="Waage speichern"></button>
+          <button id="ble-start" type="button" class="secondary" data-en="Start scan" data-de="Scan starten"></button>
+          <button id="ble-stop" type="button" class="secondary" data-en="Pause scan" data-de="Scan pausieren"></button>
+          <button id="ble-results-refresh" type="button" class="secondary" data-en="Refresh devices" data-de="Geräte aktualisieren"></button>
+        </div>
+        <p id="ble-state"></p>
+        <ul class="results" id="ble-results"></ul>
+      </form>
+    </section>
+
+    <section id="users" hidden>
+      <h1 data-en="Users and RUNALYZE" data-de="Benutzer und RUNALYZE"></h1>
+      <form id="user-form">
+        <label><span data-en="Profile" data-de="Profil"></span><select id="user-select"></select></label>
+        <div class="fields">
+          <label><span data-en="Name" data-de="Name"></span><input name="name" maxlength="40" required></label>
+          <label><span data-en="Scale user ID (0 means no mapping)" data-de="Waagenprofil (0 ohne Zuordnung)"></span><input name="scale_user" type="number" min="0" max="8"></label>
+          <label><span data-en="Minimum weight (kg)" data-de="Mindestgewicht (kg)"></span><input name="min" type="number" min="0" max="180" step="0.01"></label>
+          <label><span data-en="Maximum weight (kg)" data-de="Höchstgewicht (kg)"></span><input name="max" type="number" min="0" max="180" step="0.01"></label>
+          <label><span data-en="Reference weight (kg)" data-de="Referenzgewicht (kg)"></span><input name="last" type="number" min="0" max="180" step="0.01"></label>
+          <label><span data-en="Height (cm)" data-de="Größe (cm)"></span><input name="height_cm" type="number" min="0" max="250"></label>
+          <label><span data-en="Personal API token" data-de="Personal-API-Token"></span><input name="token" type="password" autocomplete="new-password" maxlength="128"></label>
+          <div class="checks">
+            <label class="check"><input name="enabled" type="checkbox"><span data-en="Active profile" data-de="Profil aktiv"></span></label>
+            <label class="check"><input name="export" type="checkbox"><span data-en="Export weight to RUNALYZE" data-de="Gewicht an RUNALYZE übertragen"></span></label>
+          </div>
+        </div>
+        <fieldset>
+          <legend data-en="Additional metrics" data-de="Zusätzliche Messwerte"></legend>
+          <label class="check"><input name="fat" type="checkbox"><span data-en="Fat" data-de="Fett"></span></label>
+          <label class="check"><input name="water" type="checkbox"><span data-en="Water" data-de="Wasser"></span></label>
+          <label class="check"><input name="muscle" type="checkbox"><span data-en="Muscle" data-de="Muskeln"></span></label>
+          <label class="check"><input name="bone" type="checkbox"><span data-en="Bone" data-de="Knochen"></span></label>
+        </fieldset>
+        <div class="actions">
+          <button type="submit" data-en="Save profile" data-de="Profil speichern"></button>
+          <button id="user-delete" type="button" class="secondary" data-en="Delete profile" data-de="Profil löschen"></button>
+          <button id="token-clear" type="button" class="secondary" data-en="Remove token" data-de="Token entfernen"></button>
+          <button id="runalyze-test" type="button" class="secondary" data-en="Test RUNALYZE" data-de="RUNALYZE testen"></button>
+        </div>
+      </form>
+    </section>
+
+    <section id="history" hidden>
+      <h1 data-en="Measurements" data-de="Messwerte"></h1>
+      <label><span data-en="Filter by user" data-de="Nach Benutzer filtern"></span><select id="filter"></select></label>
+      <ul class="results history-list" id="measurements"></ul>
+      <div class="actions">
+        <button id="previous" class="secondary" data-en="Previous" data-de="Zurück"></button>
+        <button id="next" class="secondary" data-en="Next" data-de="Weiter"></button>
+      </div>
+    </section>
+
+    <section id="system" hidden>
+      <h1 data-en="System" data-de="System"></h1>
+      <div class="grid">
+        <article>
+          <h2 data-en="Diagnostics" data-de="Diagnose"></h2>
+          <dl id="system-info"></dl>
+          <form id="diagnostics-form">
+            <label><span data-en="Log level" data-de="Log-Level"></span><select name="log_level">
+              <option value="0" data-en="Off" data-de="Aus"></option>
+              <option value="1" data-en="Warnings" data-de="Warnungen"></option>
+              <option value="2" data-en="Information" data-de="Information"></option>
+              <option value="3" data-en="Debug" data-de="Debug"></option>
+            </select></label>
+            <div class="actions">
+              <button type="submit" class="secondary" data-en="Save log level" data-de="Log-Level speichern"></button>
+              <button id="refresh-logs" type="button" class="secondary" data-en="Refresh logs" data-de="Logs aktualisieren"></button>
+            </div>
+          </form>
+          <ul class="results" id="diagnostic-logs"></ul>
+          <div class="actions">
+            <button id="download-logs" class="secondary" data-en="Download diagnostics" data-de="Diagnose herunterladen"></button>
+            <button id="restart" class="secondary" data-en="Restart" data-de="Neustart"></button>
+            <button id="reset" class="danger" data-en="Factory reset" data-de="Werkseinstellungen"></button>
+          </div>
+        </article>
+        <article>
+          <h2 data-en="Configuration" data-de="Konfiguration"></h2>
+          <div class="actions">
+            <button id="backup" class="secondary" data-en="Download settings" data-de="Einstellungen herunterladen"></button>
+            <label><span data-en="Restore settings (JSON)" data-de="Einstellungen wiederherstellen (JSON)"></span><input id="restore" type="file" accept=".json"></label>
+          </div>
+          <form id="admin-form">
+            <label><span data-en="New admin passphrase" data-de="Neue Admin-Passphrase"></span><input name="password" type="password" minlength="16" maxlength="63" autocomplete="new-password" required></label>
+            <button type="submit" data-en="Change passphrase" data-de="Passphrase ändern"></button>
+          </form>
+        </article>
+        <article>
+          <h2 data-en="Firmware updates" data-de="Firmware-Updates"></h2>
+          <p id="ota-state"></p>
+          <pre id="release-notes" hidden></pre>
+          <progress id="progress" max="100" value="0" hidden></progress>
+          <div class="actions">
+            <button id="ota-check" class="secondary" data-en="Check GitHub releases" data-de="GitHub-Releases prüfen"></button>
+            <button id="ota-install" hidden data-en="Install update" data-de="Update installieren"></button>
+          </div>
+          <form id="ota-upload">
+            <label><span data-en="Signed OTA package (.osb)" data-de="Signiertes OTA-Paket (.osb)"></span><input name="image" type="file" accept=".osb" required></label>
+            <button type="submit" data-en="Upload update" data-de="Update hochladen"></button>
+          </form>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

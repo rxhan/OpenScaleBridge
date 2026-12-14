@@ -1,0 +1,70 @@
+name: Stage signed release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Numeric release version, for example 0.1.0
+        required: true
+        type: string
+      notes:
+        description: Short display notes, at most 512 UTF-8 bytes
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    environment: release-signing
+    strategy:
+      fail-fast: false
+      matrix:
+        chip: [esp32, esp32c3, esp32s3]
+        flash: [4, 8, 16]
+    env:
+      PLATFORMIO_CORE_DIR: ${{ github.workspace }}/.platformio
+      PLATFORMIO_SETTING_ENABLE_TELEMETRY: 'no'
+      TARGET: ${{ matrix.chip }}-${{ matrix.flash }}mb
+      OSB_VERSION: ${{ inputs.version }}
+      OSB_RELEASE_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: scripts/setup-dev.sh
+      - run: python3 -m unittest discover -s tests -v
+      - run: scripts/test-native.sh
+      - name: Build with the configured release trust anchor
+        env:
+          PUBLIC_KEY: ${{ vars.OSB_RELEASE_PUBLIC_KEY }}
+        run: |
+          test -n "$PUBLIC_KEY"
+          printf '%s\n' "$PUBLIC_KEY" > "$RUNNER_TEMP/osb-public.pem"
+          export OSB_RELEASE_PUBLIC_KEY="$RUNNER_TEMP/osb-public.pem"
+          .venv/bin/pio run -e "$TARGET"
+      - name: Sign and package binaries
+        env:
+          SIGNING_KEY: ${{ secrets.OSB_RELEASE_PRIVATE_KEY }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          test -n "$SIGNING_KEY"
+          umask 077
+          osb_key=$(mktemp "$RUNNER_TEMP/osb-signing.XXXXXX")
+          trap 'rm -f -- "$osb_key"' EXIT
+          printf '%s\n' "$SIGNING_KEY" > "$osb_key"
+          unset SIGNING_KEY
+          openssl pkey -in "$osb_key" -pubout -out "$RUNNER_TEMP/osb-derived.pem"
+          openssl pkey -pubin -in "$RUNNER_TEMP/osb-public.pem" -pubout -out "$RUNNER_TEMP/osb-expected.pem"
+          cmp "$RUNNER_TEMP/osb-derived.pem" "$RUNNER_TEMP/osb-expected.pem"
+          printf '%s\n' "$NOTES" > "$RUNNER_TEMP/osb-notes.txt"
+          .venv/bin/python scripts/release.py --target "$TARGET" --version "$OSB_VERSION" \
+            --build ".pio/build/$TARGET" --output dist --factory --key "$osb_key" \
+            --notes "$RUNNER_TEMP/osb-notes.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openscalebridge-${{ env.TARGET }}-v${{ inputs.version }}
+          path: dist/
+          if-no-files-found: error

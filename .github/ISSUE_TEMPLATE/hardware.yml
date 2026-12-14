@@ -1,0 +1,25 @@
+name: Hardware compatibility report
+description: Report a scale, ESP32 board or flash layout that needs verification
+title: "[Hardware] "
+body:
+  - type: input
+    id: hardware
+    attributes:
+      label: Board, chip and flash size
+    validations:
+      required: true
+  - type: input
+    id: scale
+    attributes:
+      label: Scale model and variant
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware version and commit
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps and observed status codes
+      description: Remove personal readings, device addresses, Wi-Fi names, tokens and passphrases.
+    validations:
+      required: true
