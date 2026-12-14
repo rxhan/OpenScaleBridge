@@ -23,7 +23,7 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y cppcheck
-          cppcheck --enable=warning,performance,portability --std=c++17 --error-exitcode=1 \
+          cppcheck --check-level=exhaustive --enable=warning,performance,portability --std=c++17 --error-exitcode=1 \
             -I include -I tests/stubs src/domain.cpp src/payload.cpp src/version.cpp src/storage.cpp src/runalyze.cpp
 
   browser:

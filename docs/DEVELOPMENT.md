@@ -43,7 +43,7 @@ done
 .venv/bin/pio device list
 .venv/bin/pio device monitor -p /dev/ttyUSB0 -b 115200
 .venv/bin/esptool --port /dev/ttyUSB0 flash-id
-cppcheck --enable=warning,performance,portability --std=c++17 --error-exitcode=1 \
+cppcheck --check-level=exhaustive --enable=warning,performance,portability --std=c++17 --error-exitcode=1 \
     -I include -I tests/stubs src/domain.cpp src/payload.cpp src/version.cpp src/storage.cpp src/runalyze.cpp
 ```
 

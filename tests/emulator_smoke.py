@@ -75,7 +75,9 @@ def main():
         if args.log:
             args.log.write_bytes(log)
         if PROVISIONING_PROMPT not in log or b"Guru Meditation" in log or b"assert failed" in log:
-            raise SystemExit(log.decode(errors="replace") or "QEMU produced no boot output")
+            if args.log:
+                raise SystemExit(f"{args.chip}: QEMU startup failed. See {args.log}")
+            raise SystemExit(log[-4096:].decode(errors="replace") or "QEMU produced no boot output")
         print(f"{args.chip}: reached first-boot provisioning with emulated flash")
 
 
