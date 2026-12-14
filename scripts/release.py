@@ -5,6 +5,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -51,7 +52,7 @@ def merge_factory(esptool, build, output, chip, flash):
     table = partitions(flash)
     args = [
         str(esptool), "--chip", chip, "merge-bin", "-o", str(output),
-        "--flash-mode", "dio", "--flash-freq", "40m", "--flash-size", f"{flash}MB",
+        "--flash-mode", "keep", "--flash-freq", "keep", "--flash-size", "keep",
         hex(BOOT_OFFSETS[chip]), str(build / "bootloader.bin"),
         "0x8000", str(build / "partitions.bin"),
         hex(table["ota_0"][0]), str(build / "firmware.bin"),
@@ -60,8 +61,26 @@ def merge_factory(esptool, build, output, chip, flash):
     subprocess.run(args, check=True)
 
 
+def check_build_metadata(build, target, version, private_key):
+    header = (build / "generated/web_assets.hpp").read_text(encoding="utf-8")
+    fields = dict(re.findall(r'char (FirmwareVersion|FirmwareVariant|ReleaseKey)\[\] = ("(?:[^"\\]|\\.)*");', header))
+    if json.loads(fields.get("FirmwareVariant", '""')) != target:
+        raise ValueError("Build metadata does not match the requested variant")
+    if json.loads(fields.get("FirmwareVersion", '""')) != version:
+        raise ValueError("Build metadata does not match the requested version")
+    if private_key:
+        expected = json.loads(fields.get("ReleaseKey", '""'))
+        actual = subprocess.run(
+            ["openssl", "pkey", "-in", str(private_key), "-pubout"],
+            capture_output=True, check=True, text=True,
+        ).stdout
+        if expected.strip() != actual.strip():
+            raise ValueError("Signing key does not match the firmware trust anchor")
+
+
 def package(args):
     chip, flash = variant(args.target)
+    check_build_metadata(args.build, args.target, args.version, args.key)
     firmware = (args.build / "firmware.bin").read_bytes()
     notes = args.notes.read_text(encoding="utf-8").strip() if args.notes else ""
     manifest = make_manifest(firmware, args.target, args.version, notes, args.key)

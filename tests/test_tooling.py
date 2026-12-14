@@ -16,7 +16,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from project import CHIP_IDS, partitions, valid_version
-from release import make_manifest, signed_text
+from release import check_build_metadata, make_manifest, signed_text
 
 
 class FakeBuild:
@@ -120,6 +120,15 @@ class ToolingTests(unittest.TestCase):
                             "ec_paramgen_curve:P-256", "-out", str(private)], check=True)
             private.chmod(0o600)
             subprocess.run(["openssl", "pkey", "-in", str(private), "-pubout", "-out", str(public)], check=True)
+            generated = folder / "generated"
+            generated.mkdir()
+            metadata = generated / "web_assets.hpp"
+            metadata.write_text('inline constexpr char FirmwareVersion[] = "0.1.0";\n'
+                                'inline constexpr char FirmwareVariant[] = "esp32c3-4mb";\n'
+                                'inline constexpr char ReleaseKey[] = ' + json.dumps(public.read_text()) + ';\n')
+            check_build_metadata(folder, "esp32c3-4mb", "0.1.0", private)
+            with self.assertRaisesRegex(ValueError, "version"):
+                check_build_metadata(folder, "esp32c3-4mb", "0.2.0", private)
             manifest = make_manifest(image, "esp32c3-4mb", "0.1.0", "Synthetic release", private)
             manifest = json.loads(json.dumps(manifest))
             signature.write_bytes(base64.b64decode(manifest["signature"]))

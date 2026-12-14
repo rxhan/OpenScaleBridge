@@ -6,7 +6,7 @@
 | ESP32-C3 | Single-core RISC-V | `esp32-c3-devkitm-1` | 4 / 8 / 16 MiB | Pending |
 | ESP32-S3 | Dual-core Xtensa | `esp32-s3-devkitc-1` | 4 / 8 / 16 MiB | Pending |
 
-Profiles target DIO SPI flash at 40 MHz and require no PSRAM. Select the actual chip and flash size, not the marketing label on the board. Larger flash profiles require matching physical flash, and octal-only flash is outside these generic configurations. C3 and S3 can expose a ROM downloader on a native USB port. C3 and S3 profiles expose setup via native USB Serial/JTAG and UART0 where the board routes those signals. Use the board's USB-UART connector or a 3.3 V UART adapter if necessary.
+Profiles use DIO SPI flash and require no PSRAM. ESP32 and ESP32-C3 use 40 MHz. ESP32-S3 uses 80 MHz to match the available DIO bootloader in the pinned Arduino SDK. Select the actual chip and flash size, not the marketing label on the board. Larger flash profiles require matching physical flash, and octal-only flash is outside these generic configurations. C3 and S3 can expose a ROM downloader on a native USB port. C3 and S3 profiles expose setup via native USB Serial/JTAG and UART0 where the board routes those signals. Use the board's USB-UART connector or a 3.3 V UART adapter if necessary.
 
 | Flash | OTA slot size | App start | Durable queue partition |
 | --- | ---: | --- | ---: |
