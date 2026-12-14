@@ -61,6 +61,7 @@ jobs:
           .venv/bin/python scripts/release.py --target "$TARGET" --version 0.1.0-dev \
             --build ".pio/build/$TARGET" --output dist --factory
       - uses: actions/upload-artifact@v4
+        if: vars.OSB_UPLOAD_DEV_ARTIFACTS == 'true'
         with:
           name: openscalebridge-${{ env.TARGET }}-development
           path: dist/

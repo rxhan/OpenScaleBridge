@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Gate development binary uploads on explicit repository configuration pending redistribution review.
 - Add ESP32, ESP32-C3 and ESP32-S3 PlatformIO profiles with 4, 8 and 16 MiB A/B layouts.
 - Add a BS 444 GATT driver, health measurement schema, local user matching and an NVS-backed export queue.
 - Add RUNALYZE Personal API transport, bounded retries and manual recovery of uncertain exports.
