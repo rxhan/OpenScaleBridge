@@ -279,7 +279,7 @@ const char* startReleaseOperation(bool install, const char* confirmedVersion) {
     if (busy.exchange(true)) return "ota_busy";
     portENTER_CRITICAL(&manifestLock);
     const bool versionConfirmed = candidate.size && std::strcmp(candidate.version, confirmedVersion) == 0;
-    if (!install) candidate = {};
+    if (!install) candidate = Manifest{};
     portEXIT_CRITICAL(&manifestLock);
     if (install && !versionConfirmed) {
         busy = false;

@@ -192,7 +192,7 @@ bool Storage::erase() {
     const auto dropped = nvs_erase_key(configStore_, "config");
     if ((dropped != ESP_OK && dropped != ESP_ERR_NVS_NOT_FOUND) || nvs_commit(configStore_) != ESP_OK ||
         nvs_erase_key(configStore_, "reset") != ESP_OK || nvs_commit(configStore_) != ESP_OK) return false;
-    settings = {};
+    settings = Settings{};
     std::memset(occupied, 0, sizeof(occupied));
     used = damaged = 0;
     return true;

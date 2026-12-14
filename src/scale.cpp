@@ -147,7 +147,7 @@ bool readSession(NimBLEClient& client, const NimBLEAddress& address, bool histor
 
     status = now ? "receiving" : "waiting_for_time";
     static SessionRecord session[SessionCapacity];
-    for (auto& item : session) item = {};
+    for (auto& item : session) item = SessionRecord{};
     SessionRecord* lastWeight = nullptr;
     const uint32_t start = millis();
     while (enabled && millis() - start < 10000) {

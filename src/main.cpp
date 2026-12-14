@@ -239,7 +239,7 @@ bool readProvisioning(Stream& port, ProvisioningInput& input) {
                 candidate.provisioned = true;
                 saved = store.saveSettings(candidate);
             }
-            candidate = {};
+            candidate = Settings{};
         }
         mbedtls_platform_zeroize(line, sizeof(line));
         length = 0;

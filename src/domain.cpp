@@ -112,7 +112,7 @@ ExportState classifyHttp(int status, bool requestAttempted) {
 }
 
 uint32_t retryDelay(unsigned failures, uint32_t retryAfter) {
-    const auto backoff = std::min(3600U, 15U << std::min(failures, 8U));
+    const uint32_t backoff = std::min(3600U, 15U << std::min(failures, 8U));
     return std::max(backoff, retryAfter);
 }
 

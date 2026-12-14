@@ -335,7 +335,7 @@ const char* updateUser(JsonObjectConst in, bool remove) {
     }
     if (!selected || (remove && !id)) return "user_not_found_or_capacity";
     if (remove) {
-        *selected = {};
+        *selected = Profile{};
     } else {
         if (!id) {
             do selected->match.id = esp_random(); while (!selected->match.id || store.profile(selected->match.id));
@@ -361,7 +361,7 @@ const char* mutate(JsonObjectConst in, const char* path) {
         if (match(path, "config/restore") && !in["profiles"].isUnbound()) {
             const auto imported = in["profiles"].as<JsonArrayConst>();
             if (imported.isNull() || imported.size() > MaxUsers) return "invalid_profiles";
-            for (auto& user : candidate.users) user = {};
+            for (auto& user : candidate.users) user = Profile{};
             unsigned i = 0;
             for (const auto value : imported) {
                 const auto profile = value.as<JsonObjectConst>();
